@@ -7,6 +7,13 @@
       "type": "dart",
       "program": "lib/main.dart",
       "toolArgs": ["--dart-define-from-file=env/dev.json"]
+    },
+    {
+      "name": "flutter_auth_template (mock)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define=USE_MOCKS=true"]
     }
   ]
 }

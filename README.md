@@ -31,6 +31,16 @@ or later.
    flutter run --dart-define-from-file=env/dev.json
    ```
 
+To try the app without a Supabase project, run it with mock data instead:
+
+```sh
+flutter run --dart-define=USE_MOCKS=true
+```
+
+The flag makes `injection_container.dart` register the mock repositories from
+`mock_injection_container.dart`. Any email and password sign in, except the
+password `wrong`. In VS Code, both ways to run are launch configurations.
+
 Supabase asks new users to confirm their email by default. To skip that while
 developing, turn off **Confirm email** in the Email provider settings.
 
@@ -88,6 +98,7 @@ lib/
     posts/        listing and creating posts
     profile/      the signed-in user's profile
     settings/     theme and sign out
-  injection_container.dart   get_it registrations
+  injection_container.dart        get_it registrations
+  mock_injection_container.dart   the mock repositories, for USE_MOCKS=true
   main.dart
 ```

@@ -27,28 +27,26 @@ import 'package:flutter_auth_template/features/profile/data/repositories/profile
 import 'package:flutter_auth_template/features/profile/domain/repositories/profile_repository.dart';
 import 'package:flutter_auth_template/features/profile/domain/usecases/get_profile_use_case.dart';
 import 'package:flutter_auth_template/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:flutter_auth_template/mock_injection_container.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
 final GetIt sl = GetIt.instance;
 
+/// Whether to run on mock data instead of Supabase. Set at build time with
+/// `--dart-define=USE_MOCKS=true`.
+const useMocks = bool.fromEnvironment('USE_MOCKS');
+
 Future<void> init() async {
-  sl.registerLazySingleton(() => AppCubit(isSignedIn: sl()));
-  sl.registerLazySingleton(
-    () => AuthCubit(signIn: sl(), signUp: sl(), signOut: sl()),
-  );
+  _registerCubitsAndUseCases();
+  if (useMocks) {
+    registerMockRepositories(sl);
+  } else {
+    await _registerSupabaseRepositories();
+  }
+}
 
-  sl.registerFactory(() => PostsCubit(getPosts: sl(), createPost: sl()));
-  sl.registerFactory(() => ProfileCubit(getProfile: sl()));
-
-  sl.registerLazySingleton(() => GetIsSignedInUseCase(sl()));
-  sl.registerLazySingleton(() => SignInUseCase(sl()));
-  sl.registerLazySingleton(() => SignUpUseCase(sl()));
-  sl.registerLazySingleton(() => SignOutUseCase(sl()));
-  sl.registerLazySingleton(() => GetPostsUseCase(sl()));
-  sl.registerLazySingleton(() => CreatePostUseCase(sl()));
-  sl.registerLazySingleton(() => GetProfileUseCase(sl()));
-
+Future<void> _registerSupabaseRepositories() async {
   sl.registerLazySingleton<SessionRepository>(
     () => SessionRepositoryImpl(sl()),
   );
@@ -90,4 +88,23 @@ Future<void> init() async {
       onSessionExpired: () => sl<AppCubit>().sessionCleared(),
     ),
   );
+}
+
+/// The registrations that don't depend on where the data comes from.
+void _registerCubitsAndUseCases() {
+  sl.registerLazySingleton(() => AppCubit(isSignedIn: sl()));
+  sl.registerLazySingleton(
+    () => AuthCubit(signIn: sl(), signUp: sl(), signOut: sl()),
+  );
+
+  sl.registerFactory(() => PostsCubit(getPosts: sl(), createPost: sl()));
+  sl.registerFactory(() => ProfileCubit(getProfile: sl()));
+
+  sl.registerLazySingleton(() => GetIsSignedInUseCase(sl()));
+  sl.registerLazySingleton(() => SignInUseCase(sl()));
+  sl.registerLazySingleton(() => SignUpUseCase(sl()));
+  sl.registerLazySingleton(() => SignOutUseCase(sl()));
+  sl.registerLazySingleton(() => GetPostsUseCase(sl()));
+  sl.registerLazySingleton(() => CreatePostUseCase(sl()));
+  sl.registerLazySingleton(() => GetProfileUseCase(sl()));
 }
