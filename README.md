@@ -80,7 +80,7 @@ lib/
   core/
     app/          session, app state and the root screens, layered like a feature
     error/        Result, AsyncValue and the base failures
-    l10n/         translations (app_en.arb) and context.l10n
+    l10n/         translations (app_en.arb, app_el.arb) and context.l10n
     network/      the Dio client
     widgets/      the shared LoadingView and FailureView
   features/

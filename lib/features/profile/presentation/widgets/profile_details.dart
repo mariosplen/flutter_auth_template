@@ -17,7 +17,8 @@ class const ProfileDetails({required final Profile profile, super.key})
         ListTile(
           title: Text(context.l10n.joined),
           subtitle: Text(
-            DateFormat.yMMMd().format(profile.createdAt.toLocal()),
+            DateFormat.yMMMd(context.l10n.localeName)
+                .format(profile.createdAt.toLocal()),
           ),
         ),
       ],
