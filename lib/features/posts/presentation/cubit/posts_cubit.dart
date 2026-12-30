@@ -1,20 +1,16 @@
 import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/error/result.dart';
-import 'package:flutter_auth_template/features/posts/domain/usecases/create_post_use_case.dart';
-import 'package:flutter_auth_template/features/posts/domain/usecases/get_posts_use_case.dart';
+import 'package:flutter_auth_template/features/posts/domain/repositories/posts_repository.dart';
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class PostsCubit({
-  required final GetPostsUseCase _getPosts,
-  required final CreatePostUseCase _createPost,
-}) extends Cubit<PostsState> {
+class PostsCubit(final PostsRepository _repository) extends Cubit<PostsState> {
   this : super(const PostsState());
 
   Future<void> load() async {
     if (state.posts case AsyncLoading()) return;
     emit(state.copyWith(posts: const AsyncLoading()));
-    final result = await _getPosts();
+    final result = await _repository.getPosts();
     // closed by a sign out during the request
     if (isClosed) return;
     switch (result) {
@@ -30,7 +26,10 @@ class PostsCubit({
 
     if (state.posts case AsyncData(value: final current)) {
       emit(state.copyWith(createPost: const AsyncLoading()));
-      final result = await _createPost(title: title, content: content);
+      final result = await _repository.createPost(
+        title: title,
+        content: content,
+      );
       // closed by a sign out during the request
       if (isClosed) return;
       switch (result) {

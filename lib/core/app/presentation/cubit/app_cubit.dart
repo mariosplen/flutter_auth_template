@@ -1,11 +1,11 @@
-import 'package:flutter_auth_template/core/app/domain/usecases/get_is_signed_in_use_case.dart';
+import 'package:flutter_auth_template/core/app/domain/repositories/session_repository.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_state.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 /// App-wide hydrated state.
-class AppCubit({required final GetIsSignedInUseCase _isSignedIn})
+class AppCubit(final SessionRepository _sessionRepository)
     extends HydratedCubit<AppState> {
-  this : super(AppState(isSignedIn: _isSignedIn()));
+  this : super(AppState(isSignedIn: _sessionRepository.session != null));
 
   void setThemeMode(AppThemeMode themeMode) =>
       emit(state.copyWith(themeMode: themeMode));
@@ -14,7 +14,7 @@ class AppCubit({required final GetIsSignedInUseCase _isSignedIn})
 
   /// Called after every change to the AuthCubit.
   void checkSession() {
-    if (_isSignedIn()) {
+    if (_sessionRepository.session != null) {
       emit(state.copyWith(isSignedIn: true));
     } else {
       sessionCleared();

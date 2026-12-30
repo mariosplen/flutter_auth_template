@@ -3,28 +3,22 @@ import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/error/failures.dart';
 import 'package:flutter_auth_template/core/error/result.dart';
 import 'package:flutter_auth_template/features/posts/domain/entities/post.dart';
-import 'package:flutter_auth_template/features/posts/domain/usecases/create_post_use_case.dart';
-import 'package:flutter_auth_template/features/posts/domain/usecases/get_posts_use_case.dart';
+import 'package:flutter_auth_template/features/posts/domain/repositories/posts_repository.dart';
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_cubit.dart';
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGetPostsUseCase extends Mock implements GetPostsUseCase;
-
-class MockCreatePostUseCase extends Mock implements CreatePostUseCase;
+class MockPostsRepository extends Mock implements PostsRepository;
 
 void main() {
-  late MockGetPostsUseCase mockGetPosts;
-  late MockCreatePostUseCase mockCreatePost;
+  late MockPostsRepository mockPostsRepository;
 
   setUp(() {
-    mockGetPosts = MockGetPostsUseCase();
-    mockCreatePost = MockCreatePostUseCase();
+    mockPostsRepository = MockPostsRepository();
   });
 
-  PostsCubit buildCubit() =>
-      PostsCubit(getPosts: mockGetPosts, createPost: mockCreatePost);
+  PostsCubit buildCubit() => PostsCubit(mockPostsRepository);
 
   const tTitle = 'New title';
   const tContent = 'New content';
@@ -51,7 +45,7 @@ void main() {
       AND then the posts are loaded''',
       // given
       setUp: () =>
-          when(() => mockGetPosts())
+          when(() => mockPostsRepository.getPosts())
               .thenAnswer((_) async => Result.ok([tOlderPost])),
       build: buildCubit,
       // when
@@ -68,11 +62,11 @@ void main() {
       GIVEN the device is offline
       WHEN the posts are loaded
       THEN the posts are loading
-      AND then loading the posts failed with the server failure from the use
-          case''',
+      AND then loading the posts failed with the server failure from the
+          repository''',
       // given
       setUp: () =>
-          when(() => mockGetPosts())
+          when(() => mockPostsRepository.getPosts())
               .thenAnswer((_) async => const Result.error(tFailure)),
       build: buildCubit,
       // when
@@ -94,7 +88,7 @@ void main() {
       AND nothing else is emitted, because the cubit is closed''',
       // given
       setUp: () =>
-          when(() => mockGetPosts())
+          when(() => mockPostsRepository.getPosts())
               .thenAnswer((_) async => Result.ok([tOlderPost])),
       build: buildCubit,
       // when
@@ -111,7 +105,7 @@ void main() {
   group('create', () {
     void setUpMockCreatePost(Result<Post> result) {
       when(
-        () => mockCreatePost(
+        () => mockPostsRepository.createPost(
           title: any(named: 'title'),
           content: any(named: 'content'),
         ),
@@ -128,7 +122,7 @@ void main() {
       THEN creating the post is loading
       AND then the post is created
       AND the new post is added to the top of the loaded posts
-      AND the use case was asked to create a post with the same title and
+      AND the repository was asked to create a post with the same title and
           content''',
       // given
       setUp: () => setUpMockCreatePost(Result.ok(tNewPost)),
@@ -147,9 +141,9 @@ void main() {
           createPost: AsyncData(tNewPost),
         ),
       ],
-      verify: (_) =>
-          verify(() => mockCreatePost(title: tTitle, content: tContent))
-              .called(1),
+      verify: (_) => verify(
+        () => mockPostsRepository.createPost(title: tTitle, content: tContent),
+      ).called(1),
     );
 
     blocTest<PostsCubit, PostsState>(
@@ -158,8 +152,8 @@ void main() {
       AND the device is offline
       WHEN the user creates a post
       THEN creating the post is loading
-      AND then creating the post failed with the server failure from the use
-          case
+      AND then creating the post failed with the server failure from the
+          repository
       AND the loaded posts stay the same''',
       // given
       setUp: () => setUpMockCreatePost(const Result.error(tFailure)),
@@ -185,15 +179,15 @@ void main() {
       GIVEN the posts have not loaded yet
       WHEN the user creates a post
       THEN nothing is emitted
-      AND the create post use case is not called, because there is no list
-          to add the new post to''',
+      AND the repository is not called, because there is no list to add the
+          new post to''',
       // given
       build: buildCubit,
       // when
       act: create,
       // then
       expect: () => <PostsState>[],
-      verify: (_) => verifyZeroInteractions(mockCreatePost),
+      verify: (_) => verifyZeroInteractions(mockPostsRepository),
     );
 
     blocTest<PostsCubit, PostsState>(

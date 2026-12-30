@@ -3,22 +3,22 @@ import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/error/failures.dart';
 import 'package:flutter_auth_template/core/error/result.dart';
 import 'package:flutter_auth_template/features/profile/domain/entities/profile.dart';
-import 'package:flutter_auth_template/features/profile/domain/usecases/get_profile_use_case.dart';
+import 'package:flutter_auth_template/features/profile/domain/repositories/profile_repository.dart';
 import 'package:flutter_auth_template/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:flutter_auth_template/features/profile/presentation/cubit/profile_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGetProfileUseCase extends Mock implements GetProfileUseCase;
+class MockProfileRepository extends Mock implements ProfileRepository;
 
 void main() {
-  late MockGetProfileUseCase mockGetProfile;
+  late MockProfileRepository mockProfileRepository;
 
   setUp(() {
-    mockGetProfile = MockGetProfileUseCase();
+    mockProfileRepository = MockProfileRepository();
   });
 
-  ProfileCubit buildCubit() => ProfileCubit(getProfile: mockGetProfile);
+  ProfileCubit buildCubit() => ProfileCubit(mockProfileRepository);
 
   final tProfile = Profile(
     id: '5f1c2a34-9d1e-4b7a-8c55-0a1b2c3d4e5f',
@@ -37,7 +37,7 @@ void main() {
       AND then the profile is loaded''',
       // given
       setUp: () =>
-          when(() => mockGetProfile())
+          when(() => mockProfileRepository.getProfile())
               .thenAnswer((_) async => Result.ok(tProfile)),
       build: buildCubit,
       // when
@@ -54,11 +54,11 @@ void main() {
       GIVEN the device is offline
       WHEN the profile is loaded
       THEN the profile is loading
-      AND then loading the profile failed with the server failure from the use
-          case''',
+      AND then loading the profile failed with the server failure from the
+          repository''',
       // given
       setUp: () =>
-          when(() => mockGetProfile())
+          when(() => mockProfileRepository.getProfile())
               .thenAnswer((_) async => const Result.error(tFailure)),
       build: buildCubit,
       // when
@@ -80,7 +80,7 @@ void main() {
       AND nothing else is emitted, because the cubit is closed''',
       // given
       setUp: () =>
-          when(() => mockGetProfile())
+          when(() => mockProfileRepository.getProfile())
               .thenAnswer((_) async => Result.ok(tProfile)),
       build: buildCubit,
       // when

@@ -1,31 +1,38 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_auth_template/core/app/domain/usecases/get_is_signed_in_use_case.dart';
+import 'package:flutter_auth_template/core/app/domain/entities/session.dart';
+import 'package:flutter_auth_template/core/app/domain/repositories/session_repository.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockGetIsSignedInUseCase extends Mock implements GetIsSignedInUseCase;
+class MockSessionRepository extends Mock implements SessionRepository;
 
 class MockStorage extends Mock implements Storage;
 
 void main() {
-  late MockGetIsSignedInUseCase mockGetIsSignedIn;
+  late MockSessionRepository mockSessionRepository;
   late MockStorage mockStorage;
 
   setUp(() {
-    mockGetIsSignedIn = MockGetIsSignedInUseCase();
+    mockSessionRepository = MockSessionRepository();
     mockStorage = MockStorage();
     when(() => mockStorage.write(any(), any<dynamic>()))
         .thenAnswer((_) async {});
     HydratedBloc.storage = mockStorage;
   });
 
-  AppCubit buildCubit() => AppCubit(isSignedIn: mockGetIsSignedIn);
+  const tSession = Session(
+    accessToken: 'test-access-token',
+    refreshToken: 'test-refresh-token',
+  );
 
-  void setUpMockGetIsSignedIn({required bool isSignedIn}) {
-    when(() => mockGetIsSignedIn()).thenReturn(isSignedIn);
+  AppCubit buildCubit() => AppCubit(mockSessionRepository);
+
+  void setUpMockSession({required bool isSignedIn}) {
+    when(() => mockSessionRepository.session)
+        .thenReturn(isSignedIn ? tSession : null);
   }
 
   group('initial state', () {
@@ -39,7 +46,7 @@ void main() {
       AND the user is signed in, because that always comes from the session''',
       () {
         // given
-        setUpMockGetIsSignedIn(isSignedIn: true);
+        setUpMockSession(isSignedIn: true);
         when(() => mockStorage.read(any())).thenReturn(<String, dynamic>{
           'themeMode': 'dark',
           'isSignedIn': false,
@@ -61,7 +68,7 @@ void main() {
       THEN the state has the dark theme mode
       AND only the theme mode is saved for the next launch''',
       // given
-      setUp: () => setUpMockGetIsSignedIn(isSignedIn: true),
+      setUp: () => setUpMockSession(isSignedIn: true),
       build: buildCubit,
       // when
       act: (cubit) => cubit.setThemeMode(.dark),
@@ -79,7 +86,7 @@ void main() {
       WHEN the user selects the profile tab
       THEN the state has the profile tab selected''',
       // given
-      setUp: () => setUpMockGetIsSignedIn(isSignedIn: true),
+      setUp: () => setUpMockSession(isSignedIn: true),
       build: buildCubit,
       // when
       act: (cubit) => cubit.selectTab(.profile),
@@ -96,7 +103,7 @@ void main() {
       WHEN the session is checked, like after the auth state changed
       THEN the state says the user is signed in''',
       // given
-      setUp: () => setUpMockGetIsSignedIn(isSignedIn: true),
+      setUp: () => setUpMockSession(isSignedIn: true),
       build: buildCubit,
       seed: () => const AppState(),
       // when
@@ -113,7 +120,7 @@ void main() {
       THEN the state says the user is signed out
       AND the posts tab is selected again, so the next sign in starts there''',
       // given
-      setUp: () => setUpMockGetIsSignedIn(isSignedIn: false),
+      setUp: () => setUpMockSession(isSignedIn: false),
       build: buildCubit,
       seed: () => const AppState(isSignedIn: true, selectedTab: .settings),
       // when
@@ -132,7 +139,7 @@ void main() {
       AND the posts tab is selected again, so the next sign in starts there
       AND the theme mode stays the same''',
       // given
-      setUp: () => setUpMockGetIsSignedIn(isSignedIn: true),
+      setUp: () => setUpMockSession(isSignedIn: true),
       build: buildCubit,
       seed: () => const AppState(
         themeMode: .dark,

@@ -79,7 +79,9 @@ differently from the course:
   with events. Its state is a single class holding one `AsyncValue` per
   operation, modelled on Riverpod's, rather than a sealed family of states.
 - **Models and Entities** use mappers and do not extend the entity.
-- **Plain use cases.** A use case is a callable class with no `UseCase` base
+- **Use cases only when they add logic.** Signing in, for example, also saves the
+  session. When a use case would only forward the call, the cubit uses the
+  repository directly. A use case is a callable class with no `UseCase` base
   class or `Params` object.
 - **Dio and Retrofit** instead of the `http` package.
 
