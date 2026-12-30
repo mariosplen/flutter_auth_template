@@ -6,16 +6,14 @@ void main() {
     test(
       '''
       GIVEN the JSON of an app state that also has a signed in flag
-            and a selected tab
       WHEN it is parsed into an app state
       THEN only the theme mode is read
-      AND the user is signed out and the posts tab is selected, as defaults''',
+      AND the user is signed out, as the default''',
       () {
         // given
         final jsonMap = <String, dynamic>{
           'themeMode': 'light',
           'isSignedIn': true,
-          'selectedTab': 'settings',
         };
         // when
         final result = AppState.fromJson(jsonMap);
@@ -28,16 +26,12 @@ void main() {
   group('toJson', () {
     test(
       '''
-      GIVEN a signed in user on the profile tab with the dark theme mode
+      GIVEN a signed in user with the dark theme mode
       WHEN the app state is converted to JSON, so it can be saved
       THEN the JSON map only has the theme mode''',
       () {
         // given
-        const tAppState = AppState(
-          themeMode: .dark,
-          isSignedIn: true,
-          selectedTab: .profile,
-        );
+        const tAppState = AppState(themeMode: .dark, isSignedIn: true);
         // when
         final result = tAppState.toJson();
         // then

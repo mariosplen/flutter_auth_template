@@ -17,6 +17,7 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
   get_it: ^9.3.0
+  go_router: ^17.5.0
   hydrated_bloc: ^11.0.0
   intl: any
   json_annotation: ^4.12.0
@@ -29,7 +30,8 @@ dev_dependencies:
   copy_with_extension_gen: ^18.0.0
   flutter_test:
     sdk: flutter
-  json_serializable: ^6.14.1
+  go_router_builder: ^4.5.5
+  json_serializable: ^6.15.2
   mocktail: ^1.0.5
   retrofit_generator: ^10.2.11
   very_good_analysis: ^11.0.0

@@ -79,22 +79,6 @@ void main() {
     );
   });
 
-  group('selectTab', () {
-    blocTest<AppCubit, AppState>(
-      '''
-      GIVEN a signed in user on the posts tab
-      WHEN the user selects the profile tab
-      THEN the state has the profile tab selected''',
-      // given
-      setUp: () => setUpMockSession(isSignedIn: true),
-      build: buildCubit,
-      // when
-      act: (cubit) => cubit.selectTab(.profile),
-      // then
-      expect: () => [const AppState(isSignedIn: true, selectedTab: .profile)],
-    );
-  });
-
   group('checkSession', () {
     blocTest<AppCubit, AppState>(
       '''
@@ -114,40 +98,17 @@ void main() {
 
     blocTest<AppCubit, AppState>(
       '''
-      GIVEN the app state says the user is signed in on the settings tab
-      AND the user has signed out since then
-      WHEN the session is checked, like after the auth state changed
+      GIVEN a signed in user with the dark theme mode
+      AND the session has been cleared since then
+      WHEN the session is checked, like when the refresh token expired
       THEN the state says the user is signed out
-      AND the posts tab is selected again, so the next sign in starts there''',
+      AND the theme mode stays the same''',
       // given
       setUp: () => setUpMockSession(isSignedIn: false),
       build: buildCubit,
-      seed: () => const AppState(isSignedIn: true, selectedTab: .settings),
+      seed: () => const AppState(themeMode: .dark, isSignedIn: true),
       // when
       act: (cubit) => cubit.checkSession(),
-      // then
-      expect: () => [const AppState()],
-    );
-  });
-
-  group('sessionCleared', () {
-    blocTest<AppCubit, AppState>(
-      '''
-      GIVEN a signed in user on the profile tab with the dark theme mode
-      WHEN the session is cleared, like when the refresh token expired
-      THEN the state says the user is signed out
-      AND the posts tab is selected again, so the next sign in starts there
-      AND the theme mode stays the same''',
-      // given
-      setUp: () => setUpMockSession(isSignedIn: true),
-      build: buildCubit,
-      seed: () => const AppState(
-        themeMode: .dark,
-        isSignedIn: true,
-        selectedTab: .profile,
-      ),
-      // when
-      act: (cubit) => cubit.sessionCleared(),
       // then
       expect: () => [const AppState(themeMode: .dark)],
     );
