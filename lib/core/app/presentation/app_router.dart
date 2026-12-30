@@ -12,11 +12,11 @@ GoRouter createRouter({required bool Function() isSignedIn}) => GoRouter(
   initialLocation: '/posts',
   redirect: (_, state) {
     final isSigningIn = [
-      '/sign-in',
-      '/sign-in/sign-up',
+      '/login',
+      '/login/sign-up',
     ].contains(state.matchedLocation);
 
-    if (!isSignedIn() && !isSigningIn) return '/sign-in';
+    if (!isSignedIn() && !isSigningIn) return '/login';
     if (isSignedIn() && isSigningIn) return '/posts';
     return null;
   },
@@ -25,7 +25,7 @@ GoRouter createRouter({required bool Function() isSignedIn}) => GoRouter(
       builder: (_, _, child) => App(child: child),
       routes: [
         GoRoute(
-          path: '/sign-in',
+          path: '/login',
           builder: (_, _) => const SignInScreen(),
           routes: [
             GoRoute(path: 'sign-up', builder: (_, _) => const SignUpScreen()),

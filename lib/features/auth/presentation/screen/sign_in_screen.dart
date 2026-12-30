@@ -101,7 +101,7 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: isLoading ? null : () => context.go('/sign-in/sign-up'),
+            onPressed: isLoading ? null : () => context.go('/login/sign-up'),
             child: Text(context.l10n.createAccount),
           ),
         ],

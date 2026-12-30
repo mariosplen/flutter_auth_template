@@ -43,7 +43,7 @@ class const App({required final Widget child, super.key})
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(context.l10n.confirmEmail)),
                 );
-                context.go('/sign-in');
+                context.go('/login');
               case AsyncError(:final failure):
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(failure.authMessage(context.l10n))),

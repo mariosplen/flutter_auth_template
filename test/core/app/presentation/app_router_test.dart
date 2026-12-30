@@ -40,7 +40,7 @@ void main() {
         // when
         final result = await redirect(router, '/posts/new');
         // then
-        expect(result, '/sign-in');
+        expect(result, '/login');
       },
     );
 
@@ -53,7 +53,7 @@ void main() {
         // given
         final router = buildRouter(isSignedIn: false);
         // when
-        final result = await redirect(router, '/sign-in/sign-up');
+        final result = await redirect(router, '/login/sign-up');
         // then
         expect(result, isNull);
       },
@@ -68,7 +68,7 @@ void main() {
         // given
         final router = buildRouter(isSignedIn: true);
         // when
-        final result = await redirect(router, '/sign-in/sign-up');
+        final result = await redirect(router, '/login/sign-up');
         // then
         expect(result, '/posts');
       },
