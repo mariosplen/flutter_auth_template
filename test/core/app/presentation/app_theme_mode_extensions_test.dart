@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_auth_template/core/app/presentation/app_theme_mode_extensions.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('toThemeMode', () {

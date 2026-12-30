@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_state.dart';
 import 'package:flutter_auth_template/core/app/presentation/screen/app_tabs.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_cubi
 import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_state.dart';
 import 'package:flutter_auth_template/features/auth/presentation/screen/sign_in_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows the tabs or the sign-in screen, and keeps the app state in sync
 /// with auth.
