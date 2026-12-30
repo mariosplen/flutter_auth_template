@@ -1,8 +1,8 @@
-import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/l10n/build_context_extensions.dart';
 import 'package:flutter_auth_template/features/auth/domain/validators/credential_validators.dart';
 import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const SignInScreen({super.key}) extends StatefulWidget {
@@ -101,7 +101,7 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: isLoading ? null : () => const SignUpRoute().go(context),
+            onPressed: isLoading ? null : () => context.go('/sign-in/sign-up'),
             child: Text(context.l10n.createAccount),
           ),
         ],

@@ -1,10 +1,10 @@
-import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/l10n/build_context_extensions.dart';
 import 'package:flutter_auth_template/core/l10n/failure_message.dart';
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_cubit.dart';
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const CreatePostScreen({super.key}) extends StatefulWidget {
@@ -34,7 +34,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       listener: (context, state) {
         switch (state.createPost) {
           case AsyncData():
-            const PostsRoute().go(context);
+            context.go('/posts');
           case AsyncError(:final failure):
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(failure.message(context.l10n))),

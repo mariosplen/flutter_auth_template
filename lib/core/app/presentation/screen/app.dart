@@ -1,4 +1,3 @@
-import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_state.dart';
 import 'package:flutter_auth_template/core/error/async_value.dart';
@@ -44,7 +43,7 @@ class const App({required final Widget child, super.key})
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(context.l10n.confirmEmail)),
                 );
-                const SignInRoute().go(context);
+                context.go('/sign-in');
               case AsyncError(:final failure):
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(failure.authMessage(context.l10n))),

@@ -83,7 +83,7 @@ differently from the course:
   session. When a use case would only forward the call, the cubit uses the
   repository directly. A use case is a callable class with no `UseCase` base
   class or `Params` object.
-- **go_router** with typed routes in `app_router.dart`. One redirect sends signed
+- **go_router** with all routes in `app_router.dart`. One redirect sends signed
   out users to the sign-in screen and signed in users to the tabs.
 - **Dio and Retrofit** instead of the `http` package.
 

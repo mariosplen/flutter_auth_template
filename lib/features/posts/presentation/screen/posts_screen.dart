@@ -1,4 +1,3 @@
-import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/l10n/build_context_extensions.dart';
 import 'package:flutter_auth_template/core/widgets/failure_view.dart';
@@ -8,6 +7,7 @@ import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_cu
 import 'package:flutter_auth_template/features/posts/presentation/widgets/no_posts_view.dart';
 import 'package:flutter_auth_template/features/posts/presentation/widgets/posts_list.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const PostsScreen({super.key}) extends StatelessWidget {
@@ -28,7 +28,7 @@ class const PostsScreen({super.key}) extends StatelessWidget {
         AsyncInitial() || AsyncLoading() => const LoadingView(),
       },
       floatingActionButton: FloatingActionButton(
-        onPressed: () => const CreatePostRoute().go(context),
+        onPressed: () => context.go('/posts/new'),
         child: const Icon(Icons.add),
       ),
     );
