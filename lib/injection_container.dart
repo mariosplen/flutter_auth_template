@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_auth_template/core/app/data/datasources/session_local_data_source.dart';
+import 'package:flutter_auth_template/core/app/data/repositories/mock_session_repository.dart';
 import 'package:flutter_auth_template/core/app/data/repositories/session_repository_impl.dart';
 import 'package:flutter_auth_template/core/app/domain/repositories/session_repository.dart';
 import 'package:flutter_auth_template/core/app/domain/usecases/get_is_signed_in_use_case.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_auth_template/features/auth/data/datasources/auth_api.da
 import 'package:flutter_auth_template/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:flutter_auth_template/features/auth/data/interceptors/auth_interceptor.dart';
 import 'package:flutter_auth_template/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:flutter_auth_template/features/auth/data/repositories/mock_auth_repository.dart';
 import 'package:flutter_auth_template/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_auth_template/features/auth/domain/usecases/sign_in_use_case.dart';
 import 'package:flutter_auth_template/features/auth/domain/usecases/sign_out_use_case.dart';
@@ -16,6 +18,7 @@ import 'package:flutter_auth_template/features/auth/domain/usecases/sign_up_use_
 import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flutter_auth_template/features/posts/data/datasources/posts_api.dart';
 import 'package:flutter_auth_template/features/posts/data/datasources/posts_remote_data_source.dart';
+import 'package:flutter_auth_template/features/posts/data/repositories/mock_posts_repository.dart';
 import 'package:flutter_auth_template/features/posts/data/repositories/posts_repository_impl.dart';
 import 'package:flutter_auth_template/features/posts/domain/repositories/posts_repository.dart';
 import 'package:flutter_auth_template/features/posts/domain/usecases/create_post_use_case.dart';
@@ -23,27 +26,48 @@ import 'package:flutter_auth_template/features/posts/domain/usecases/get_posts_u
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_cubit.dart';
 import 'package:flutter_auth_template/features/profile/data/datasources/profile_api.dart';
 import 'package:flutter_auth_template/features/profile/data/datasources/profile_remote_data_source.dart';
+import 'package:flutter_auth_template/features/profile/data/repositories/mock_profile_repository.dart';
 import 'package:flutter_auth_template/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:flutter_auth_template/features/profile/domain/repositories/profile_repository.dart';
 import 'package:flutter_auth_template/features/profile/domain/usecases/get_profile_use_case.dart';
 import 'package:flutter_auth_template/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:flutter_auth_template/mock_injection_container.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
 final GetIt sl = GetIt.instance;
 
-/// Whether to run on mock data instead of Supabase. Set at build time with
-/// `--dart-define=USE_MOCKS=true`.
 const useMocks = bool.fromEnvironment('USE_MOCKS');
 
 Future<void> init() async {
-  _registerCubitsAndUseCases();
+  sl.registerLazySingleton(() => AppCubit(isSignedIn: sl()));
+  sl.registerLazySingleton(
+    () => AuthCubit(signIn: sl(), signUp: sl(), signOut: sl()),
+  );
+
+  sl.registerFactory(() => PostsCubit(getPosts: sl(), createPost: sl()));
+  sl.registerFactory(() => ProfileCubit(getProfile: sl()));
+
+  sl.registerLazySingleton(() => GetIsSignedInUseCase(sl()));
+  sl.registerLazySingleton(() => SignInUseCase(sl()));
+  sl.registerLazySingleton(() => SignUpUseCase(sl()));
+  sl.registerLazySingleton(() => SignOutUseCase(sl()));
+  sl.registerLazySingleton(() => GetPostsUseCase(sl()));
+  sl.registerLazySingleton(() => CreatePostUseCase(sl()));
+  sl.registerLazySingleton(() => GetProfileUseCase(sl()));
+
   if (useMocks) {
     registerMockRepositories(sl);
   } else {
     await _registerSupabaseRepositories();
   }
+}
+
+void registerMockRepositories(GetIt sl) {
+  sl
+    ..registerLazySingleton<SessionRepository>(MockSessionRepository.new)
+    ..registerLazySingleton<AuthRepository>(() => MockAuthRepository(sl()))
+    ..registerLazySingleton<PostsRepository>(MockPostsRepository.new)
+    ..registerLazySingleton<ProfileRepository>(MockProfileRepository.new);
 }
 
 Future<void> _registerSupabaseRepositories() async {
@@ -88,23 +112,4 @@ Future<void> _registerSupabaseRepositories() async {
       onSessionExpired: () => sl<AppCubit>().sessionCleared(),
     ),
   );
-}
-
-/// The registrations that don't depend on where the data comes from.
-void _registerCubitsAndUseCases() {
-  sl.registerLazySingleton(() => AppCubit(isSignedIn: sl()));
-  sl.registerLazySingleton(
-    () => AuthCubit(signIn: sl(), signUp: sl(), signOut: sl()),
-  );
-
-  sl.registerFactory(() => PostsCubit(getPosts: sl(), createPost: sl()));
-  sl.registerFactory(() => ProfileCubit(getProfile: sl()));
-
-  sl.registerLazySingleton(() => GetIsSignedInUseCase(sl()));
-  sl.registerLazySingleton(() => SignInUseCase(sl()));
-  sl.registerLazySingleton(() => SignUpUseCase(sl()));
-  sl.registerLazySingleton(() => SignOutUseCase(sl()));
-  sl.registerLazySingleton(() => GetPostsUseCase(sl()));
-  sl.registerLazySingleton(() => CreatePostUseCase(sl()));
-  sl.registerLazySingleton(() => GetProfileUseCase(sl()));
 }
