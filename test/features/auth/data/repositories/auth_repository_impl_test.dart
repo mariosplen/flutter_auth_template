@@ -1,37 +1,23 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_auth_template/core/app/domain/entities/session.dart';
-import 'package:flutter_auth_template/core/app/domain/repositories/session_repository.dart';
 import 'package:flutter_auth_template/core/error/failures.dart';
 import 'package:flutter_auth_template/core/error/result.dart';
 import 'package:flutter_auth_template/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:flutter_auth_template/features/auth/data/models/session_response_model.dart';
 import 'package:flutter_auth_template/features/auth/data/models/sign_up_response_model.dart';
 import 'package:flutter_auth_template/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:flutter_auth_template/features/auth/domain/entities/sign_up_result.dart';
 import 'package:flutter_auth_template/features/auth/domain/failures/auth_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource;
 
-class MockSessionRepository extends Mock implements SessionRepository;
-
 void main() {
   late AuthRepositoryImpl repository;
   late MockAuthRemoteDataSource mockRemoteDataSource;
-  late MockSessionRepository mockSessionRepository;
-
-  setUpAll(() {
-    registerFallbackValue(const Session(accessToken: '', refreshToken: ''));
-  });
 
   setUp(() {
     mockRemoteDataSource = MockAuthRemoteDataSource();
-    mockSessionRepository = MockSessionRepository();
-    repository = AuthRepositoryImpl(
-      remoteDataSource: mockRemoteDataSource,
-      sessionRepository: mockSessionRepository,
-    );
+    repository = AuthRepositoryImpl(mockRemoteDataSource);
   });
 
   const tEmail = 'test@example.com';
@@ -46,10 +32,6 @@ void main() {
     refreshToken: 'test-refresh-token',
   );
   const tFailure = AuthFailure(AuthFailureType.invalidCredentials, 'cause');
-
-  void setUpMockSessionRepositorySaveSuccess() {
-    when(() => mockSessionRepository.save(any())).thenAnswer((_) async {});
-  }
 
   group('signIn', () {
     void setUpMockRemoteDataSourceSignIn(
@@ -69,12 +51,10 @@ void main() {
       WHEN the user signs in with the email and the password
       THEN the remote data source was asked to sign in with the same email
            and password
-      AND the session from the response is saved, so the user is signed in
-      AND an Ok result is returned''',
+      AND an Ok result with the session from the response is returned''',
       () async {
         // given
         setUpMockRemoteDataSourceSignIn(() async => tSessionResponseModel);
-        setUpMockSessionRepositorySaveSuccess();
         // when
         final result = await repository.signIn(
           email: tEmail,
@@ -84,8 +64,10 @@ void main() {
         verify(
           () => mockRemoteDataSource.signIn(email: tEmail, password: tPassword),
         );
-        verify(() => mockSessionRepository.save(tSession)).called(1);
-        expect(result, isA<Ok<void>>());
+        expect(
+          result,
+          isA<Ok<Session>>().having((ok) => ok.value, 'value', tSession),
+        );
       },
     );
 
@@ -93,9 +75,8 @@ void main() {
       '''
       GIVEN the password is wrong
       WHEN the user signs in
-      THEN no session is saved, so the user stays signed out
-      AND an Err result with the auth failure from the remote data source
-          is returned''',
+      THEN an Err result with the auth failure from the remote data source
+           is returned''',
       () async {
         // given
         setUpMockRemoteDataSourceSignIn(() async => throw tFailure);
@@ -105,7 +86,6 @@ void main() {
           password: tPassword,
         );
         // then
-        verifyZeroInteractions(mockSessionRepository);
         expect(
           result,
           isA<Err<void>>().having((e) => e.failure, 'failure', tFailure),
@@ -118,8 +98,7 @@ void main() {
       GIVEN Supabase Auth's sign in response has a shape the app does not
             expect
       WHEN the user signs in
-      THEN no session is saved
-      AND an Err result with a generic failure is returned''',
+      THEN an Err result with a generic failure is returned''',
       () async {
         // given
         const tError = FormatException('unexpected response');
@@ -130,7 +109,6 @@ void main() {
           password: tPassword,
         );
         // then
-        verifyZeroInteractions(mockSessionRepository);
         expect(
           result,
           isA<Err<void>>().having(
@@ -156,7 +134,7 @@ void main() {
       ).thenAnswer((_) => call());
     }
 
-    Future<Result<SignUpResult>> signUp() =>
+    Future<Result<Session?>> signUp() =>
         repository.signUp(email: tEmail, password: tPassword, name: tName);
 
     test(
@@ -165,14 +143,12 @@ void main() {
       WHEN the user signs up with an email, a password and a name
       THEN the remote data source was asked to sign up with the same email,
            password and name
-      AND the session from the response is saved, so the user is signed in
-      AND an Ok result with signed up is returned''',
+      AND an Ok result with the session from the response is returned''',
       () async {
         // given
         setUpMockRemoteDataSourceSignUp(
           () async => SignedUpWithSession(tSessionResponseModel),
         );
-        setUpMockSessionRepositorySaveSuccess();
         // when
         final result = await signUp();
         // then
@@ -183,14 +159,9 @@ void main() {
             name: tName,
           ),
         );
-        verify(() => mockSessionRepository.save(tSession)).called(1);
         expect(
           result,
-          isA<Ok<SignUpResult>>().having(
-            (ok) => ok.value,
-            'value',
-            isA<SignedUp>(),
-          ),
+          isA<Ok<Session?>>().having((ok) => ok.value, 'value', tSession),
         );
       },
     );
@@ -199,8 +170,7 @@ void main() {
       '''
       GIVEN email confirmation is turned on in Supabase
       WHEN the user signs up
-      THEN no session is saved, because the response has none
-      AND an Ok result with confirmation required is returned''',
+      THEN an Ok result without a session is returned''',
       () async {
         // given
         setUpMockRemoteDataSourceSignUp(
@@ -209,14 +179,9 @@ void main() {
         // when
         final result = await signUp();
         // then
-        verifyZeroInteractions(mockSessionRepository);
         expect(
           result,
-          isA<Ok<SignUpResult>>().having(
-            (ok) => ok.value,
-            'value',
-            isA<ConfirmationRequired>(),
-          ),
+          isA<Ok<Session?>>().having((ok) => ok.value, 'value', isNull),
         );
       },
     );
@@ -233,14 +198,9 @@ void main() {
         // when
         final result = await signUp();
         // then
-        verifyZeroInteractions(mockSessionRepository);
         expect(
           result,
-          isA<Err<SignUpResult>>().having(
-            (e) => e.failure,
-            'failure',
-            tFailure,
-          ),
+          isA<Err<Session?>>().having((e) => e.failure, 'failure', tFailure),
         );
       },
     );
@@ -260,7 +220,7 @@ void main() {
         // then
         expect(
           result,
-          isA<Err<SignUpResult>>().having(
+          isA<Err<Session?>>().having(
             (e) => e.failure,
             'failure',
             const GenericFailure(tError),
@@ -276,55 +236,60 @@ void main() {
       GIVEN a signed in user
       WHEN the user signs out
       THEN the remote data source was asked to sign out
-      AND the session is cleared, so the user is signed out''',
+      AND an Ok result is returned''',
       () async {
         // given
         when(() => mockRemoteDataSource.signOut()).thenAnswer((_) async {});
-        when(() => mockSessionRepository.clear()).thenAnswer((_) async {});
         // when
-        await repository.signOut();
+        final result = await repository.signOut();
         // then
         verify(() => mockRemoteDataSource.signOut()).called(1);
-        verify(() => mockSessionRepository.clear()).called(1);
+        expect(result, isA<Ok<void>>());
       },
     );
 
     test(
       '''
-      GIVEN a signed in user
-      AND the device is offline
+      GIVEN the device is offline
       WHEN the user signs out
-      THEN the session is still cleared, so the user is signed out locally
-      AND signing out completes without throwing''',
+      THEN an Err result with the failure from the remote data source is
+           returned''',
       () async {
         // given
+        const tOffline = NetworkFailure('offline');
         when(() => mockRemoteDataSource.signOut())
-            .thenAnswer((_) async => throw const ServerFailure('offline'));
-        when(() => mockSessionRepository.clear()).thenAnswer((_) async {});
+            .thenAnswer((_) async => throw tOffline);
         // when
-        await repository.signOut();
+        final result = await repository.signOut();
         // then
-        verify(() => mockSessionRepository.clear()).called(1);
+        expect(
+          result,
+          isA<Err<void>>().having((e) => e.failure, 'failure', tOffline),
+        );
       },
     );
 
     test(
       '''
-      GIVEN a signed in user
-      AND secure storage is unavailable
+      GIVEN signing out fails with an unexpected error
       WHEN the user signs out
-      THEN signing out completes without throwing, because the session in
-           memory is already cleared''',
+      THEN an Err result with a generic failure is returned''',
       () async {
         // given
-        when(() => mockRemoteDataSource.signOut()).thenAnswer((_) async {});
-        when(
-          () => mockSessionRepository.clear(),
-        ).thenAnswer((_) async => throw PlatformException(code: 'unavailable'));
+        const tError = FormatException('unexpected response');
+        when(() => mockRemoteDataSource.signOut())
+            .thenAnswer((_) async => throw tError);
         // when
-        final result = repository.signOut();
+        final result = await repository.signOut();
         // then
-        await expectLater(result, completes);
+        expect(
+          result,
+          isA<Err<void>>().having(
+            (e) => e.failure,
+            'failure',
+            const GenericFailure(tError),
+          ),
+        );
       },
     );
   });

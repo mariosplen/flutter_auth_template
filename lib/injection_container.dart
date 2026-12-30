@@ -48,9 +48,15 @@ Future<void> init() async {
   sl.registerFactory(() => ProfileCubit(getProfile: sl()));
 
   sl.registerLazySingleton(() => GetIsSignedInUseCase(sl()));
-  sl.registerLazySingleton(() => SignInUseCase(sl()));
-  sl.registerLazySingleton(() => SignUpUseCase(sl()));
-  sl.registerLazySingleton(() => SignOutUseCase(sl()));
+  sl.registerLazySingleton(
+    () => SignInUseCase(authRepository: sl(), sessionRepository: sl()),
+  );
+  sl.registerLazySingleton(
+    () => SignUpUseCase(authRepository: sl(), sessionRepository: sl()),
+  );
+  sl.registerLazySingleton(
+    () => SignOutUseCase(authRepository: sl(), sessionRepository: sl()),
+  );
   sl.registerLazySingleton(() => GetPostsUseCase(sl()));
   sl.registerLazySingleton(() => CreatePostUseCase(sl()));
   sl.registerLazySingleton(() => GetProfileUseCase(sl()));
@@ -65,7 +71,7 @@ Future<void> init() async {
 void registerMockRepositories(GetIt sl) {
   sl
     ..registerLazySingleton<SessionRepository>(MockSessionRepository.new)
-    ..registerLazySingleton<AuthRepository>(() => MockAuthRepository(sl()))
+    ..registerLazySingleton<AuthRepository>(MockAuthRepository.new)
     ..registerLazySingleton<PostsRepository>(MockPostsRepository.new)
     ..registerLazySingleton<ProfileRepository>(MockProfileRepository.new);
 }
@@ -74,9 +80,7 @@ Future<void> _registerSupabaseRepositories() async {
   sl.registerLazySingleton<SessionRepository>(
     () => SessionRepositoryImpl(sl()),
   );
-  sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(remoteDataSource: sl(), sessionRepository: sl()),
-  );
+  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
   sl.registerLazySingleton<PostsRepository>(() => PostsRepositoryImpl(sl()));
   sl.registerLazySingleton<ProfileRepository>(
     () => ProfileRepositoryImpl(sl()),
