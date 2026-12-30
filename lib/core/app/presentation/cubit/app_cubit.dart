@@ -10,7 +10,7 @@ class AppCubit(final SessionRepository _sessionRepository)
   void setThemeMode(AppThemeMode themeMode) =>
       emit(state.copyWith(themeMode: themeMode));
 
-  /// Updates the AppCubit state to reflect whether we have a session stored in.
+  /// Updates the AppCubit state to reflect whether we have a stored session.
   void refreshIsSignedIn() =>
       emit(state.copyWith(isSignedIn: _sessionRepository.session != null));
 
