@@ -10,21 +10,9 @@ class AppCubit(final SessionRepository _sessionRepository)
   void setThemeMode(AppThemeMode themeMode) =>
       emit(state.copyWith(themeMode: themeMode));
 
-  void selectTab(AppTab tab) => emit(state.copyWith(selectedTab: tab));
-
-  /// Called after every change to the AuthCubit.
-  void checkSession() {
-    if (_sessionRepository.session != null) {
-      emit(state.copyWith(isSignedIn: true));
-    } else {
-      sessionCleared();
-    }
-  }
-
-  /// Called when the session has been cleared, such as when the user signs
-  /// out or the session expires. The next sign in starts on the posts tab.
-  void sessionCleared() =>
-      emit(state.copyWith(isSignedIn: false, selectedTab: .posts));
+  /// Updates the AppCubit state to reflect whether we have a session stored in.
+  void refreshIsSignedIn() =>
+      emit(state.copyWith(isSignedIn: _sessionRepository.session != null));
 
   // Hydration replaces the constructor's state, so keep its isSignedIn value.
   @override

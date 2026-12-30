@@ -1,3 +1,4 @@
+import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/l10n/build_context_extensions.dart';
 import 'package:flutter_auth_template/core/l10n/failure_message.dart';
@@ -33,7 +34,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       listener: (context, state) {
         switch (state.createPost) {
           case AsyncData():
-            Navigator.of(context).pop();
+            const PostsRoute().go(context);
           case AsyncError(:final failure):
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(failure.message(context.l10n))),
