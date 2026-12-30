@@ -83,8 +83,6 @@ differently from the course:
   session. When a use case would only forward the call, the cubit uses the
   repository directly. A use case is a callable class with no `UseCase` base
   class or `Params` object.
-- **go_router** with typed routes. One redirect sends signed out users to the
-  sign-in screen and signed in users to the tabs.
 - **Dio and Retrofit** instead of the `http` package.
 
 ## Project structure
@@ -92,7 +90,7 @@ differently from the course:
 ```text
 lib/
   core/
-    app/          session, app state, routes and tabs, layered like a feature
+    app/          session, app state and the root screens, layered like a feature
     error/        Result, AsyncValue and the base failures
     l10n/         translations (app_en.arb, app_el.arb) and context.l10n
     network/      the Dio client

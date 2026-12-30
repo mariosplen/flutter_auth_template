@@ -1,34 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
+import 'package:flutter_auth_template/core/app/presentation/cubit/app_state.dart';
 import 'package:flutter_auth_template/core/l10n/build_context_extensions.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_cubit.dart';
+import 'package:flutter_auth_template/features/posts/presentation/screen/posts_screen.dart';
+import 'package:flutter_auth_template/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:flutter_auth_template/features/profile/presentation/screen/profile_screen.dart';
+import 'package:flutter_auth_template/features/settings/presentation/screen/settings_screen.dart';
+import 'package:flutter_auth_template/injection_container.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// The bottom navigation bar around the tabs. The items are in the same order
-/// as the branches of the tabs route.
-class const AppTabs({
-  required final StatefulNavigationShell navigationShell,
-  super.key,
-}) extends StatelessWidget {
+class const AppTabs({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: navigationShell.currentIndex,
-        onTap: navigationShell.goBranch,
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.article),
-            label: context.l10n.postsTab,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person),
-            label: context.l10n.profileTab,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.settings),
-            label: context.l10n.settingsTab,
-          ),
-        ],
+    final selectedTab = context.select<AppCubit, AppTab>(
+      (cubit) => cubit.state.selectedTab,
+    );
+    // Created on every sign-in, so each user starts with fresh data.
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<PostsCubit>()..load()),
+        BlocProvider(create: (_) => sl<ProfileCubit>()..load()),
+      ],
+      child: Scaffold(
+        // Keep every tab alive, so switching tabs does not reload them.
+        body: IndexedStack(
+          index: selectedTab.index,
+          children: [
+            for (final tab in AppTab.values)
+              switch (tab) {
+                .posts => const PostsScreen(),
+                .profile => const ProfileScreen(),
+                .settings => const SettingsScreen(),
+              },
+          ],
+        ),
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: selectedTab.index,
+          onTap: (index) =>
+              context.read<AppCubit>().selectTab(AppTab.values[index]),
+          items: [
+            for (final tab in AppTab.values)
+              switch (tab) {
+                .posts => BottomNavigationBarItem(
+                  icon: const Icon(Icons.article),
+                  label: context.l10n.postsTab,
+                ),
+                .profile => BottomNavigationBarItem(
+                  icon: const Icon(Icons.person),
+                  label: context.l10n.profileTab,
+                ),
+                .settings => BottomNavigationBarItem(
+                  icon: const Icon(Icons.settings),
+                  label: context.l10n.settingsTab,
+                ),
+              },
+          ],
+        ),
       ),
     );
   }

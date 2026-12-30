@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_auth_template/core/app/presentation/router/app_router.dart';
 import 'package:flutter_auth_template/core/error/async_value.dart';
 import 'package:flutter_auth_template/core/l10n/build_context_extensions.dart';
 import 'package:flutter_auth_template/core/widgets/failure_view.dart';
 import 'package:flutter_auth_template/core/widgets/loading_view.dart';
 import 'package:flutter_auth_template/features/posts/domain/entities/post.dart';
 import 'package:flutter_auth_template/features/posts/presentation/cubit/posts_cubit.dart';
+import 'package:flutter_auth_template/features/posts/presentation/screen/create_post_screen.dart';
 import 'package:flutter_auth_template/features/posts/presentation/widgets/no_posts_view.dart';
 import 'package:flutter_auth_template/features/posts/presentation/widgets/posts_list.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,7 +28,15 @@ class const PostsScreen({super.key}) extends StatelessWidget {
         AsyncInitial() || AsyncLoading() => const LoadingView(),
       },
       floatingActionButton: FloatingActionButton(
-        onPressed: () => const CreatePostRoute().go(context),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            // Pushed routes do not see AppTabs' providers, so pass the cubit.
+            builder: (_) => BlocProvider.value(
+              value: context.read<PostsCubit>(),
+              child: const CreatePostScreen(),
+            ),
+          ),
+        ),
         child: const Icon(Icons.add),
       ),
     );

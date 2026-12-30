@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_auth_template/core/app/presentation/app_theme_mode_extensions.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
-import 'package:flutter_auth_template/core/app/presentation/widgets/auth_listener.dart';
+import 'package:flutter_auth_template/core/app/presentation/screen/app.dart';
 import 'package:flutter_auth_template/core/l10n/app_localizations.dart';
 import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flutter_auth_template/injection_container.dart' as di;
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -32,16 +31,14 @@ class const MainApp({super.key}) extends StatelessWidget {
         BlocProvider.value(value: di.sl<AuthCubit>()),
       ],
       child: Builder(
-        builder: (context) => MaterialApp.router(
+        builder: (context) => MaterialApp(
           darkTheme: ThemeData(brightness: .dark),
           themeMode: context.select<AppCubit, ThemeMode>(
             (cubit) => cubit.state.themeMode.toThemeMode(),
           ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: di.sl<GoRouter>(),
-          builder: (_, child) =>
-              AuthListener(router: di.sl<GoRouter>(), child: child!),
+          home: const App(),
         ),
       ),
     );
