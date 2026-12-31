@@ -31,7 +31,7 @@ begin
   insert into public.profiles (id, name)
   values (
     new.id,
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'name'), ''), 'User')
+    left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'name'), ''), 'User'), 100)
   );
   return new;
 end;
@@ -45,7 +45,7 @@ create trigger on_auth_user_created
 insert into public.profiles (id, name, created_at)
 select
   id,
-  coalesce(nullif(trim(raw_user_meta_data ->> 'name'), ''), 'User'),
+  left(coalesce(nullif(trim(raw_user_meta_data ->> 'name'), ''), 'User'), 100),
   created_at
 from auth.users
 on conflict (id) do nothing;
@@ -55,8 +55,8 @@ create table public.posts (
   author_id uuid not null default auth.uid()
     references public.profiles (id) on delete cascade on update cascade,
   created_at timestamptz not null default now(),
-  title text not null,
-  content text not null
+  title text not null check (char_length(trim(title)) between 1 and 200),
+  content text not null check (char_length(trim(content)) between 1 and 10000)
 );
 
 alter table public.posts enable row level security;
@@ -72,4 +72,7 @@ create policy "Users can create their own posts"
   with check ((select auth.uid()) = author_id);
 
 grant select on public.posts to authenticated;
-grant insert on public.posts to authenticated;
+-- Only these columns, so nobody can choose a post's id, author or date.
+-- Older projects grant full access to new tables, so take that away first.
+revoke insert on public.posts from anon, authenticated;
+grant insert (title, content) on public.posts to authenticated;
