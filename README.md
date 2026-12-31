@@ -148,6 +148,7 @@ lib/
     error/        Result, AsyncValue and the base failures
     firebase/     starting Firebase
     l10n/         translations (app_en.arb, app_el.arb) and context.l10n
+    logging/      the talker logger, for requests, cubits and your own logs
     network/      the Dio client
     widgets/      the shared LoadingView and FailureView
   features/

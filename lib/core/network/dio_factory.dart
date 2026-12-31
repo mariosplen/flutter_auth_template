@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_auth_template/core/logging/talker.dart';
 
 /// Creates the Dio client for Supabase.
 Dio createDio({required String url, required String publishableKey}) {
@@ -8,7 +10,7 @@ Dio createDio({required String url, required String publishableKey}) {
       'Run the app with --dart-define-from-file=env/dev.json.',
     );
   }
-  return Dio(
+  final dio = Dio(
     BaseOptions(
       baseUrl: url,
       headers: {'apikey': publishableKey},
@@ -16,4 +18,6 @@ Dio createDio({required String url, required String publishableKey}) {
       receiveTimeout: const Duration(seconds: 15),
     ),
   );
+  if (kDebugMode) dio.interceptors.add(httpLogger);
+  return dio;
 }
