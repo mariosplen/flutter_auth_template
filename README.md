@@ -39,7 +39,8 @@ or later.
 | dev | `dev` | `env/dev.json` | your development project |
 | prod | `prod` | `env/prod.json` | your live project |
 
-Each one is a launch configuration in VS Code. From the terminal:
+Each one is a launch configuration in VS Code, next to `tests` and
+`build_runner`, which generates the code. From the terminal:
 
 ```sh
 flutter run --flavor dev --dart-define=USE_MOCKS=true

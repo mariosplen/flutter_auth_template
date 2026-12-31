@@ -33,6 +33,30 @@
         "prod",
         "--dart-define-from-file=env/prod.json"
       ]
+    },
+    {
+      "name": "tests",
+      "request": "launch",
+      "type": "dart",
+      "program": "test"
+    },
+    {
+      "name": "build_runner",
+      "request": "launch",
+      "type": "node-terminal",
+      "command": "dart run build_runner build"
+    },
+    {
+      "name": "pub get",
+      "request": "launch",
+      "type": "node-terminal",
+      "command": "flutter pub get"
+    },
+    {
+      "name": "clean",
+      "request": "launch",
+      "type": "node-terminal",
+      "command": "flutter clean"
     }
   ]
 }
