@@ -20,6 +20,7 @@ create policy "Signed-in users can read all profiles"
 
 grant select on public.profiles to authenticated;
 
+-- Users added from the dashboard have no name, so they get a fallback.
 create function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -28,7 +29,10 @@ set search_path = ''
 as $$
 begin
   insert into public.profiles (id, name)
-  values (new.id, new.raw_user_meta_data ->> 'name');
+  values (
+    new.id,
+    coalesce(nullif(trim(new.raw_user_meta_data ->> 'name'), ''), 'User')
+  );
   return new;
 end;
 $$;
@@ -36,6 +40,15 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Create profiles for users who signed up before this file was run.
+insert into public.profiles (id, name, created_at)
+select
+  id,
+  coalesce(nullif(trim(raw_user_meta_data ->> 'name'), ''), 'User'),
+  created_at
+from auth.users
+on conflict (id) do nothing;
 
 create table public.posts (
   id uuid primary key default gen_random_uuid(),
