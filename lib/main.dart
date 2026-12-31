@@ -2,6 +2,7 @@ import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/app/presentation/app_theme_mode_extensions.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
 import 'package:flutter_auth_template/core/l10n/app_localizations.dart';
+import 'package:flutter_auth_template/core/notifications/init_firebase.dart';
 import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flutter_auth_template/injection_container.dart' as di;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
     ),
   );
 
+  await initFirebase();
   await di.init();
 
   final router = createRouter(

@@ -9,6 +9,7 @@ import 'package:flutter_auth_template/features/auth/presentation/cubit/auth_stat
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 /// Wraps every screen, and keeps the app state and the router in sync with
 /// auth.
@@ -52,6 +53,12 @@ class const App({required final Widget child, super.key})
                 break;
             }
           },
+        ),
+        // Ask for the notification permission after signing in.
+        BlocListener<AppCubit, AppState>(
+          listenWhen: (previous, current) =>
+              !previous.isSignedIn && current.isSignedIn,
+          listener: (_, _) => Permission.notification.request(),
         ),
         // Run the router's redirect again when the user signs in or out.
         BlocListener<AppCubit, AppState>(

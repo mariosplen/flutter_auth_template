@@ -59,6 +59,28 @@ Each permission also needs an entry in `AndroidManifest.xml` and `Info.plist`.
 Camera and location are there as examples, so remove the ones your app doesn't
 use, and write your own reasons in `Info.plist`.
 
+## Push notifications
+
+The app includes `firebase_messaging`, but it stays off until you have a
+Firebase project:
+
+1. Add an Android and an iOS app to the project in the Firebase console, with
+   this app's IDs.
+2. Copy the `FIREBASE_` values from the project settings into `env/dev.json`.
+   There is no need to add `google-services.json` or
+   `GoogleService-Info.plist`.
+3. For iOS, upload an APNs key in the Firebase console and add the **Push
+   Notifications** capability in Xcode.
+
+The app asks for the notification permission after signing in. Once it's
+allowed, get the token that notifications are sent to:
+
+```dart
+if (await Permission.notification.isGranted) {
+  final token = await FirebaseMessaging.instance.getToken();
+}
+```
+
 ## Linting
 
 The lints come from
@@ -111,6 +133,7 @@ lib/
     error/        Result, AsyncValue and the base failures
     l10n/         translations (app_en.arb, app_el.arb) and context.l10n
     network/      the Dio client
+    notifications/  starting Firebase for push notifications
     widgets/      the shared LoadingView and FailureView
   features/
     auth/         sign up, sign in, sign out and the token interceptor
