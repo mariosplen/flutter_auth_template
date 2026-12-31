@@ -1,8 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
-/// Starts Firebase, which delivers the push notifications. Does nothing until
-/// the FIREBASE_ values are filled in, so the app also runs without a Firebase
+/// Starts Firebase, which every Firebase package needs. Does nothing until the
+/// FIREBASE_ values are filled in, so the app also runs without a Firebase
 /// project.
 Future<void> initFirebase() async {
   // passed with --dart-define-from-file
