@@ -2,18 +2,37 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "flutter_auth_template",
+      "name": "dev-mock",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "toolArgs": ["--dart-define-from-file=env/dev.json"]
+      "toolArgs": [
+        "--flavor",
+        "dev",
+        "--dart-define=USE_MOCKS=true"
+      ]
     },
     {
-      "name": "flutter_auth_template (mock)",
+      "name": "dev",
       "request": "launch",
       "type": "dart",
       "program": "lib/main.dart",
-      "toolArgs": ["--dart-define=USE_MOCKS=true"]
+      "toolArgs": [
+        "--flavor",
+        "dev",
+        "--dart-define-from-file=env/dev.json"
+      ]
+    },
+    {
+      "name": "prod",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--flavor",
+        "prod",
+        "--dart-define-from-file=env/prod.json"
+      ]
     }
   ]
 }

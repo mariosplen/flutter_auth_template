@@ -47,7 +47,7 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Environment config (copy env/example.json to env/dev.json)
+# Environment config (copy env/example.json to env/dev.json and env/prod.json)
 env/*.json
 !env/example.json
 

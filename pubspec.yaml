@@ -32,6 +32,7 @@ dev_dependencies:
   bloc_test: ^10.0.0
   build_runner: ^2.10.0
   copy_with_extension_gen: ^18.0.0
+  flutter_flavorizr: ^2.6.0
   flutter_test:
     sdk: flutter
   json_serializable: ^6.15.2
@@ -40,5 +41,6 @@ dev_dependencies:
   very_good_analysis: ^11.0.0
 
 flutter:
+  default-flavor: dev
   generate: true
   uses-material-design: true

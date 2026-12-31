@@ -28,18 +28,28 @@ or later.
 4. Run the app:
 
    ```sh
-   flutter run --dart-define-from-file=env/dev.json
+   flutter run --flavor dev --dart-define-from-file=env/dev.json
    ```
 
-To try the app without a Supabase project, run it with mock data instead:
+## Environments
+
+| | Flavor | Values | Data |
+| --- | --- | --- | --- |
+| dev-mock | `dev` | `USE_MOCKS=true` | mock data, no Supabase project needed |
+| dev | `dev` | `env/dev.json` | your development project |
+| prod | `prod` | `env/prod.json` | your live project |
+
+Each one is a launch configuration in VS Code. From the terminal:
 
 ```sh
-flutter run --dart-define=USE_MOCKS=true
+flutter run --flavor dev --dart-define=USE_MOCKS=true
+flutter build appbundle --flavor prod --dart-define-from-file=env/prod.json
 ```
 
-The flag makes `injection_container.dart` register the mock repositories. Any
-email and password sign in, except the password `wrong`. In VS Code, both ways
-to run are launch configurations.
+With mock data, any email and password sign in, except the password `wrong`.
+
+The dev flavor has its own app ID, so it can be installed next to prod. The IDs
+and names are in `flavorizr.yaml`, which explains how to change them.
 
 Supabase asks new users to confirm their email by default. To skip that while
 developing, turn off **Confirm email** in the Email provider settings.
@@ -64,9 +74,10 @@ use, and write your own reasons in `Info.plist`.
 The app includes `firebase_messaging`, but it stays off until you have a
 Firebase project:
 
-1. Add an Android and an iOS app to the project in the Firebase console, with
-   this app's IDs.
-2. Copy the `FIREBASE_` values from the project settings into `env/dev.json`.
+1. Add the Android and iOS apps to the project in the Firebase console. The dev
+   flavor has its own ID, so it's a separate app there.
+2. Copy the `FIREBASE_` values from the project settings into `env/dev.json`
+   and `env/prod.json`.
    There is no need to add `google-services.json` or
    `GoogleService-Info.plist`.
 3. For iOS, upload an APNs key in the Firebase console and add the **Push

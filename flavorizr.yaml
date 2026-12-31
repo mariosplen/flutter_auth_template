@@ -1,0 +1,20 @@
+# After changing an app ID or a name, run:
+# dart run flutter_flavorizr -p android:flavorizrGradle,ios:xcconfig
+#
+# Don't run the other steps: they reset the iOS project and schemes. Change the
+# iOS bundle IDs in Xcode too.
+flavors:
+  dev:
+    app:
+      name: "Flutter Auth Template Dev"
+    android:
+      applicationId: "com.example.flutter_auth_template.dev"
+    ios:
+      bundleId: "com.example.flutterAuthTemplate.dev"
+  prod:
+    app:
+      name: "Flutter Auth Template"
+    android:
+      applicationId: "com.example.flutter_auth_template"
+    ios:
+      bundleId: "com.example.flutterAuthTemplate"
