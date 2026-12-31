@@ -10,14 +10,15 @@ final talker = Talker(
   settings: TalkerSettings(enabled: kDebugMode),
 );
 
-/// Logs every request.
+/// Logs every request, without the data, because it has passwords and tokens.
 final httpLogger = TalkerDioLogger(
   talker: talker,
   settings: const TalkerDioLoggerSettings(
+    printRequestData: false,
     printRequestHeaders: true,
     printRequestExtra: true,
     printResponseData: false,
-    hiddenHeaders: {'apikey'},
+    hiddenHeaders: {'apikey', 'authorization'},
   ),
 );
 
