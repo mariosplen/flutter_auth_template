@@ -3,7 +3,6 @@ import 'package:flutter_auth_template/core/app/data/datasources/session_local_da
 import 'package:flutter_auth_template/core/app/data/repositories/mock_session_repository.dart';
 import 'package:flutter_auth_template/core/app/data/repositories/session_repository_impl.dart';
 import 'package:flutter_auth_template/core/app/domain/repositories/session_repository.dart';
-import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
 import 'package:flutter_auth_template/core/network/dio_factory.dart';
 import 'package:flutter_auth_template/features/auth/data/datasources/auth_api.dart';
@@ -39,10 +38,6 @@ Future<void> init() async {
   sl.registerLazySingleton(() => AppCubit(sl()));
   sl.registerLazySingleton(
     () => AuthCubit(signIn: sl(), signUp: sl(), signOut: sl()),
-  );
-
-  sl.registerLazySingleton(
-    () => createRouter(isSignedIn: () => sl<AppCubit>().state.isSignedIn),
   );
 
   sl.registerFactory(() => PostsCubit(sl()));

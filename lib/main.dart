@@ -1,3 +1,4 @@
+import 'package:flutter_auth_template/core/app/presentation/app_router.dart';
 import 'package:flutter_auth_template/core/app/presentation/app_theme_mode_extensions.dart';
 import 'package:flutter_auth_template/core/app/presentation/cubit/app_cubit.dart';
 import 'package:flutter_auth_template/core/l10n/app_localizations.dart';
@@ -19,10 +20,15 @@ Future<void> main() async {
 
   await di.init();
 
-  runApp(const MainApp());
+  final router = createRouter(
+    isSignedIn: () => di.sl<AppCubit>().state.isSignedIn,
+  );
+
+  runApp(MainApp(router: router));
 }
 
-class const MainApp({super.key}) extends StatelessWidget {
+class const MainApp({required final GoRouter router, super.key})
+    extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -41,7 +47,7 @@ class const MainApp({super.key}) extends StatelessWidget {
             ...GlobalMaterialLocalizations.delegates,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: di.sl<GoRouter>(),
+          routerConfig: router,
         ),
       ),
     );
