@@ -44,6 +44,21 @@ to run are launch configurations.
 Supabase asks new users to confirm their email by default. To skip that while
 developing, turn off **Confirm email** in the Email provider settings.
 
+## Permissions
+
+Device permissions use
+[permission_handler](https://pub.dev/packages/permission_handler) directly. Ask
+right before using the feature:
+
+```dart
+final status = await Permission.camera.request();
+if (status.isPermanentlyDenied) await openAppSettings();
+```
+
+Each permission also needs an entry in `AndroidManifest.xml` and `Info.plist`.
+Camera and location are there as examples, so remove the ones your app doesn't
+use, and write your own reasons in `Info.plist`.
+
 ## Linting
 
 The lints come from
