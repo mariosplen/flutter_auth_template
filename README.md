@@ -70,19 +70,22 @@ Each permission also needs an entry in `AndroidManifest.xml` and `Info.plist`.
 Camera and location are there as examples, so remove the ones your app doesn't
 use, and write your own reasons in `Info.plist`.
 
-## Push notifications
+## Firebase
 
-The app includes `firebase_messaging`, but it stays off until you have a
-Firebase project:
+Firebase stays off until you have a project:
 
 1. Add the Android and iOS apps to the project in the Firebase console. The dev
    flavor has its own ID, so it's a separate app there.
 2. Copy the `FIREBASE_` values from the project settings into `env/dev.json`
    and `env/prod.json`.
-   There is no need to add `google-services.json` or
-   `GoogleService-Info.plist`.
-3. For iOS, upload an APNs key in the Firebase console and add the **Push
-   Notifications** capability in Xcode.
+
+`initFirebase` starts it with those values, for every Firebase package.
+
+### Push notifications
+
+For iOS, upload an APNs key in the Firebase console and add the **Push
+Notifications** capability in Xcode. `google-services.json` and
+`GoogleService-Info.plist` are not needed.
 
 The app asks for the notification permission after signing in. Once it's
 allowed, get the token that notifications are sent to:
@@ -143,9 +146,9 @@ lib/
   core/
     app/          session, app state, routes and tabs, layered like a feature
     error/        Result, AsyncValue and the base failures
+    firebase/     starting Firebase
     l10n/         translations (app_en.arb, app_el.arb) and context.l10n
     network/      the Dio client
-    notifications/  starting Firebase for push notifications
     widgets/      the shared LoadingView and FailureView
   features/
     auth/         sign up, sign in, sign out and the token interceptor
